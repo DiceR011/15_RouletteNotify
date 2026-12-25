@@ -1,0 +1,39 @@
+{
+  "files": {
+    "code": [
+      "app/build.gradle.kts",
+      "app/src/main/java/com/example/roulettenotify/MainActivity.kt",
+      "app/src/main/java/com/example/roulettenotify/NameResolver.kt",
+      "app/src/main/java/com/example/roulettenotify/NotifyListener.kt",
+      "app/src/main/java/com/example/roulettenotify/Prefs.kt",
+      "app/src/main/java/com/example/roulettenotify/RouletteActivity.kt",
+      "build.gradle.kts",
+      "gradlew",
+      "settings.gradle.kts"
+    ],
+    "document": [],
+    "paper": [],
+    "image": [],
+    "video": []
+  },
+  "total_files": 9,
+  "total_words": 2821,
+  "needs_graph": false,
+  "warning": "Corpus is ~2,821 words - fits in a single context window. You may not need a graph.",
+  "skipped_sensitive": [],
+  "graphifyignore_patterns": 52,
+  "scope": {
+    "requested_mode": "all",
+    "resolved_mode": "all",
+    "source": "configured-default",
+    "root": ".",
+    "candidate_count": null,
+    "included_count": 9,
+    "excluded_untracked_count": 0,
+    "excluded_ignored_count": 0,
+    "excluded_sensitive_count": 0,
+    "missing_committed_count": 0,
+    "warnings": [],
+    "recommendation": null
+  }
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roulette</title>
+<style>
+  /* ドット文字（DotGothic16 / SIL Open Font License）。アプリ内に同梱しているので通信は不要です */
+  @font-face { font-family: "DotL"; src: url("fonts/dotgothic16-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "DotJ"; src: url("fonts/dotgothic16-japanese-400-normal.woff2") format("woff2"); }
+
+  :root {
+    --fg: #8fdcff;               /* 文字の明るい水色 */
+    --edge: #1f6fe0;             /* 縁取りの濃い青 */
+    --glow: rgba(60,150,255,.75);
+    --band: rgba(20,60,140,.28);
+    --size: 44px;                /* 実際の大きさはJSが画面に合わせて設定します */
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  .stage { height: 100vh; display: grid; place-items: center;
+    background: radial-gradient(ellipse at 50% 60%, #26272b 0%, #000 72%); }
+  .roulette {
+    display: inline-flex; padding: 0 .15em;
+    font-family: "DotL", "DotJ", monospace; font-size: var(--size); line-height: 1.1;
+    color: var(--fg);
+    -webkit-text-stroke: calc(var(--size) * .03) var(--edge);
+    paint-order: stroke fill;
+    text-shadow: 0 0 calc(var(--size) * .14) var(--glow), 0 0 calc(var(--size) * .32) var(--glow);
+    background: linear-gradient(var(--band), var(--band));
+    animation: flicker 2.4s infinite steps(1);
+  }
+  .cell { display: inline-block; width: .72em; text-align: center; }
+  .cell.wide { width: 1em; }   /* 日本語など全角の文字は幅が広い */
+  .cell.locked { animation: pop .18s ease-out; }
+  @keyframes pop { from { filter: brightness(2.2); } to { filter: none; } }
+  @keyframes flicker { 0%,92%,100% { opacity: 1 } 94% { opacity: .82 } 96% { opacity: 1 } 97% { opacity: .9 } }
+</style>
+</head>
+<body>
+<div class="stage"><div id="target" class="roulette"></div></div>
+
+<script>
+/* アプリから ?text=表示する文字&sound=1&vol=60 の形で受け取ります */
+const q = new URLSearchParams(location.search);
+const TEXT = q.get("text") || "ORDER_07";
+const SOUND = q.get("sound") === "1";
+const VOL = Math.min(100, Math.max(0, parseInt(q.get("vol") || "60", 10))) / 100;
+
+const CFG = {
+  swapInterval: 55,     // 各桁が入れ替わる間隔(ms)
+  firstLockDelay: 500,  // 最初の桁が確定するまで(ms)
+  lockInterval: 170,    // 1桁ごとの確定間隔(ms)
+  lockJitter: 60,
+  pool: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;-_+*/<>=?!",
+  poolWide: "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン",
+};
+
+/* ---- 音（ピビッ）：音源ファイルなしで、ブラウザの音声機能でその場で作ります ---- */
+let ac = null;
+function blip(freq, ms, gain) {
+  if (!SOUND || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "square"; o.frequency.value = freq;
+  g.gain.value = gain * VOL * 0.25;
+  o.connect(g); g.connect(ac.destination);
+  const t = ac.currentTime;
+  o.start(t); o.stop(t + ms / 1000);
+}
+if (SOUND) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { ac = null; } }
+
+/* ---- 画面に合わせて文字サイズを決める ---- */
+function fit(em) {
+  const byW = (innerWidth * 0.94) / (em + 0.3);
+  const byH = innerHeight * 0.62;
+  document.documentElement.style.setProperty("--size", Math.max(12, Math.min(byW, byH)).toFixed(1) + "px");
+}
+
+/* ---- ルーレット本体 ---- */
+const el = document.getElementById("target");
+const chars = [...TEXT];
+const wide = chars.map(c => c.charCodeAt(0) > 0x7f);               // 全角かどうか
+const EM = wide.reduce((sum, w) => sum + (w ? 1 : 0.72), 0);        // 全体の幅（文字サイズ比）
+fit(EM);
+addEventListener("resize", () => fit(EM));
+const cells = chars.map((c, i) => { const s = document.createElement("span"); s.className = "cell" + (wide[i] ? " wide" : ""); el.appendChild(s); return s; });
+const t0 = performance.now();
+const lockAt = chars.map((c, i) => t0 + CFG.firstLockDelay + i * CFG.lockInterval + Math.random() * CFG.lockJitter);
+const lastSwap = chars.map(() => 0), locked = chars.map(() => false);
+let lastBlip = 0;
+
+function frame(t) {
+  let remaining = 0, lockedNow = false;
+  for (let i = 0; i < chars.length; i++) {
+    if (locked[i]) continue;
+    if (t >= lockAt[i]) { cells[i].textContent = chars[i]; cells[i].classList.add("locked"); locked[i] = true; lockedNow = true; continue; }
+    remaining++;
+    if (t - lastSwap[i] >= CFG.swapInterval) { const p = wide[i] ? CFG.poolWide : CFG.pool; cells[i].textContent = p[Math.floor(Math.random() * p.length)]; lastSwap[i] = t; }
+  }
+  if (lockedNow) blip(2600, 70, 1.0);                 // 確定した瞬間の高い音
+  else if (remaining > 0 && t - lastBlip > 65) {      // 回っている間の「ピビビビ…」
+    blip(1300 + Math.random() * 1300, 35, 0.7); lastBlip = t;
+  }
+  if (remaining > 0) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/app/build.gradle.kts": {
+    "mtime": 1792594082000,
+    "hash": "1d0bdf0d84a35134d2a1d86910de4010"
+  },
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/app/src/main/java/com/example/roulettenotify/MainActivity.kt": {
+    "mtime": 1792597218000,
+    "hash": "2b977b6bca8288aeab135b82c06203b1"
+  },
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/app/src/main/java/com/example/roulettenotify/NameResolver.kt": {
+    "mtime": 1792597218000,
+    "hash": "47a2af47ac666b51e75bdf9a2e762962"
+  },
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/app/src/main/java/com/example/roulettenotify/NotifyListener.kt": {
+    "mtime": 1792597218000,
+    "hash": "273b656d4292a037ee79a668bafb73a1"
+  },
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/app/src/main/java/com/example/roulettenotify/Prefs.kt": {
+    "mtime": 1792597218000,
+    "hash": "7f336cfc00ca124200964360c2a41427"
+  },
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/app/src/main/java/com/example/roulettenotify/RouletteActivity.kt": {
+    "mtime": 1792594138000,
+    "hash": "1d66ecdac10f44b670cb898398c1c4f5"
+  },
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/build.gradle.kts": {
+    "mtime": 1792594080000,
+    "hash": "4adfa0403ebe063e5d5faaf6a7b72e43"
+  },
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/gradlew": {
+    "mtime": 1792594206000,
+    "hash": "794669d78aef1dd5c7d889ef618b311a"
+  },
+  "c:/Users/348894/develop/VibeCording/15_RouletteNotify/settings.gradle.kts": {
+    "mtime": 1792594080000,
+    "hash": "7410b7f3e9fec2f417e9df2e6ba3e917"
+  }
+}
